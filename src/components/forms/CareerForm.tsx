@@ -55,22 +55,22 @@ const CareerForm = () => {
     try {
       const payload = {
         domain: contact.formDomain,
-        hId: "81915268",
+        hid: "81915268",
         name: formData.name,
         email: formData.email,
-        contact: formData.phone,
+        phone: formData.phone,
         linkedin: formData.linkedin,
-        resume_url: formData.resume,
-        status: "pending",
+        resumeUrl: formData.resume,
+        sourceUrl: window.location.href,
       };
 
       const { data } = await axios.post(
-        "https://nexon.eazotel.com/career/create",
+        "https://gn.eazotel.com/api/v1/public/careers",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
 
-      if (data.Status) {
+      if (data?.success) {
         setFormData({
           name: "",
           phone: "",
@@ -84,7 +84,9 @@ const CareerForm = () => {
       }
     } catch (error) {
       console.error("Form submission error:", error);
-      alert("Something went wrong. Please try again.");
+      // e.g. "You have already applied for this job"
+      const message = axios.isAxiosError(error) ? error.response?.data?.error?.message : undefined;
+      alert(message || "Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
